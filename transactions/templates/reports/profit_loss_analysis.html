@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Profit & Loss Analysis{% endblock title %}
+
+{% block content %}
+
+<div style="color:#464646; font-style: bold; font-size: 2.5rem; border-bottom: 1px solid #464646; margin-bottom: 30px;">
+    📈 Profit & Loss Analysis
+</div>
+
+<!-- Date Range Filter Form -->
+<div class="content-section" style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+    <h5 style="color: #4e6570; margin-bottom: 20px;">Filter by Date Range</h5>
+    
+    <form method="POST" class="form-inline">
+        {% csrf_token %}
+        <div class="form-group" style="margin-right: 15px;">
+            <label for="{{ form.start_date.id_for_label }}" style="margin-right: 10px; font-weight: bold;">Start Date:</label>
+            {{ form.start_date }}
+        </div>
+        
+        <div class="form-group" style="margin-right: 15px;">
+            <label for="{{ form.end_date.id_for_label }}" style="margin-right: 10px; font-weight: bold;">End Date:</label>
+            {{ form.end_date }}
+        </div>
+        
+        <button type="submit" class="btn btn-primary">🔍 Generate Analysis</button>
+    </form>
+</div>
+
+<!-- Main Summary Cards -->
+<div class="row" style="margin-bottom: 30px;">
+    <div class="col-md-3">
+        <div style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; padding: 25px; border-radius: 8px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+            <h6 style="margin: 0; opacity: 0.9; font-weight: bold;">Total Revenue</h6>
+            <h2 style="margin: 15px 0; font-size: 2rem;">₹{{ total_revenue }}</h2>
+            <p style="margin: 0; font-size: 0.9rem; opacity: 0.9;">From {{ total_sales_bills }} sales</p>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div style="background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%); color: white; padding: 25px; border-radius: 8px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+            <h6 style="margin: 0; opacity: 0.9; font-weight: bold;">Total Cost</h6>
+            <h2 style="margin: 15px 0; font-size: 2rem;">₹{{ total_cost }}</h2>
+            <p style="margin: 0; font-size: 0.9rem; opacity: 0.9;">From {{ total_purchase_bills }} purchases</p>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div style="background: linear-gradient(135deg, {% if total_profit >= 0 %}#007bff{% else %}#6c757d{% endif %} 0%, {% if total_profit >= 0 %}#0056b3{% else %}#495057{% endif %} 100%); color: white; padding: 25px; border-radius: 8px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+            <h6 style="margin: 0; opacity: 0.9; font-weight: bold;">Net Profit</h6>
+            <h2 style="margin: 15px 0; font-size: 2rem;">₹{{ total_profit }}</h2>
+            <p style="margin: 0; font-size: 0.9rem; opacity: 0.9;">
+                {% if total_profit >= 0 %}
+                    ✅ Positive
+                {% else %}
+                    ⚠️ Loss
+                {% endif %}
+            </p>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div style="background: linear-gradient(135deg, #6f42c1 0%, #5a32a3 100%); color: white; padding: 25px; border-radius: 8px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+            <h6 style="margin: 0; opacity: 0.9; font-weight: bold;">Profit Margin</h6>
+            <h2 style="margin: 15px 0; font-size: 2rem;">{{ profit_margin }}%</h2>
+            <p style="margin: 0; font-size: 0.9rem; opacity: 0.9;">Period: {{ start_date }} to {{ end_date }}</p>
+        </div>
+    </div>
+</div>
+
+<!-- Detailed Breakdown -->
+<div class="row" style="margin-bottom: 30px;">
+    <div class="col-md-12">
+        <div class="content-section">
+            <h5 style="color: #4e6570; margin-bottom: 20px;">📊 Financial Breakdown</h5>
+            
+            <table class="table table-borderless" style="border-collapse: separate; border-spacing: 0;">
+                <tbody>
+                    <tr style="border-bottom: 2px solid #e9ecef;">
+                        <td style="padding: 15px; font-weight: bold; color: #28a745;">
+                            <i class="fas fa-arrow-up"></i> Total Revenue
+                        </td>
+                        <td style="padding: 15px; text-align: right; font-size: 1.2rem; color: #28a745; font-weight: bold;">
+                            + ₹{{ total_revenue }}
+                        </td>
+                    </tr>
+                    <tr style="border-bottom: 2px solid #e9ecef;">
+                        <td style="padding: 15px; font-weight: bold; color: #dc3545;">
+                            <i class="fas fa-arrow-down"></i> Total Cost
+                        </td>
+                        <td style="padding: 15px; text-align: right; font-size: 1.2rem; color: #dc3545; font-weight: bold;">
+                            - ₹{{ total_cost }}
+                        </td>
+                    </tr>
+                    <tr style="background-color: #f8f9fa; border-radius: 5px;">
+                        <td style="padding: 15px; font-weight: bold; font-size: 1.1rem; color: {% if total_profit >= 0 %}#007bff{% else %}#6c757d{% endif %};">
+                            <i class="fas fa-equals"></i> Net Profit
+                        </td>
+                        <td style="padding: 15px; text-align: right; font-size: 1.3rem; color: {% if total_profit >= 0 %}#007bff{% else %}#6c757d{% endif %}; font-weight: bold;">
+                            = ₹{{ total_profit }}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Information Box -->
+<div style="padding: 20px; background-color: #e7f3ff; border-left: 4px solid #2196F3; border-radius: 4px; margin-bottom: 20px;">
+    <h6 style="margin: 0 0 10px 0; color: #1565c0;">
+        <i class="fas fa-lightbulb"></i> Key Insights
+    </h6>
+    <ul style="margin: 10px 0; color: #1565c0; padding-left: 25px;">
+        <li>Revenue shows income from all sales during the selected period</li>
+        <li>Cost includes all purchase expenses during the same period</li>
+        <li>Profit Margin = (Net Profit / Total Revenue) × 100%</li>
+        <li>A positive profit margin indicates a profitable business period</li>
+    </ul>
+</div>
+
+<!-- Print Tip -->
+<div style="padding: 15px; background-color: #f8f9fa; border-left: 4px solid #1a79a5; border-radius: 4px;">
+    <p style="margin: 0; color: #1a79a5;">
+        <i class="fas fa-print"></i> <strong>Tip:</strong> Use browser's Print function (Ctrl+P) to export this analysis as PDF.
+    </p>
+</div>
+
+<style>
+    .form-group {
+        display: flex;
+        align-items: center;
+    }
+    
+    .form-group input {
+        width: 150px;
+    }
+    
+    @media print {
+        .btn, form {
+            display: none;
+        }
+    }
+</style>
+
+{% endblock content %}

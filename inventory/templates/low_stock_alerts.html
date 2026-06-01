@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Low Stock Alerts{% endblock title %}
+
+{% block content %}
+
+<div style="color:#464646; font-style: bold; font-size: 2.5rem; border-bottom: 1px solid #464646; margin-bottom: 30px;">
+    ⚠️ Low Stock Alerts
+</div>
+
+<!-- Alert Summary Cards -->
+<div class="row" style="margin-bottom: 30px;">
+    <div class="col-md-4">
+        <div style="background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%); color: white; padding: 20px; border-radius: 8px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+            <h6 style="margin: 0; opacity: 0.9;">Low Stock Items</h6>
+            <h2 style="margin: 10px 0;">{{ low_stock_count }}</h2>
+            <p style="margin: 0; font-size: 0.9rem;">Below minimum threshold</p>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); color: white; padding: 20px; border-radius: 8px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+            <h6 style="margin: 0; opacity: 0.9;">Critical (Out of Stock)</h6>
+            <h2 style="margin: 10px 0;">{{ critical_count }}</h2>
+            <p style="margin: 0; font-size: 0.9rem;">Quantity = 0</p>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; padding: 20px; border-radius: 8px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+            <h6 style="margin: 0; opacity: 0.9;">Healthy Stock</h6>
+            <h2 style="margin: 10px 0;">{{ healthy_items|length }}</h2>
+            <p style="margin: 0; font-size: 0.9rem;">Above minimum threshold</p>
+        </div>
+    </div>
+</div>
+
+<!-- Critical Items Alert -->
+{% if critical_items %}
+    <div style="margin-bottom: 30px; padding: 20px; background-color: #f8d7da; border-left: 4px solid #dc3545; border-radius: 4px;">
+        <h5 style="color: #721c24; margin-bottom: 15px;">
+            <i class="fas fa-exclamation-triangle"></i> CRITICAL: Out of Stock Items
+        </h5>
+        
+        <table class="table table-striped" style="background-color: white;">
+            <thead style="background-color: #dc3545; color: white;">
+                <tr>
+                    <th>Item Name</th>
+                    <th>Current Qty</th>
+                    <th>Minimum Required</th>
+                    <th>Action Needed</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in critical_items %}
+                    <tr style="border-left: 3px solid #dc3545;">
+                        <td><strong>{{ item.name }}</strong></td>
+                        <td><span class="badge badge-danger">{{ item.quantity }}</span></td>
+                        <td>{{ item.minimum_quantity }}</td>
+                        <td>
+                            <a href="{% url 'edit-stock' item.pk %}" class="btn btn-sm btn-primary">
+                                <i class="fas fa-edit"></i> Reorder Now
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}
+
+<!-- Low Stock Items Alert -->
+{% if low_stock_items %}
+    <div style="margin-bottom: 30px; padding: 20px; background-color: #fff3cd; border-left: 4px solid #ffc107; border-radius: 4px;">
+        <h5 style="color: #856404; margin-bottom: 15px;">
+            <i class="fas fa-exclamation-circle"></i> WARNING: Low Stock Items
+        </h5>
+        
+        <table class="table table-striped" style="background-color: white;">
+            <thead style="background-color: #ffc107; color: #333;">
+                <tr>
+                    <th>Item Name</th>
+                    <th>Current Qty</th>
+                    <th>Minimum Required</th>
+                    <th>Shortage</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in low_stock_items %}
+                    <tr style="border-left: 3px solid #ffc107;">
+                        <td><strong>{{ item.name }}</strong></td>
+                        <td><span class="badge badge-warning">{{ item.quantity }}</span></td>
+                        <td>{{ item.minimum_quantity }}</td>
+                        <td>
+                            <span style="color: #dc3545; font-weight: bold;">
+                                -{{ item.minimum_quantity|add:item.quantity|add:"-1" }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'edit-stock' item.pk %}" class="btn btn-sm btn-info">
+                                <i class="fas fa-edit"></i> Update
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}
+
+<!-- Healthy Items -->
+{% if healthy_items %}
+    <div style="padding: 20px; background-color: #d4edda; border-left: 4px solid #28a745; border-radius: 4px;">
+        <h5 style="color: #155724; margin-bottom: 15px;">
+            <i class="fas fa-check-circle"></i> Healthy Stock Items ({{ healthy_items|length }})
+        </h5>
+        
+        <div class="table-responsive">
+            <table class="table table-sm table-striped" style="background-color: white; margin-bottom: 0;">
+                <thead style="background-color: #28a745; color: white;">
+                    <tr>
+                        <th>Item Name</th>
+                        <th>Current Qty</th>
+                        <th>Minimum Qty</th>
+                        <th>Buffer</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in healthy_items %}
+                        <tr>
+                            <td>{{ item.name }}</td>
+                            <td><span class="badge badge-success">{{ item.quantity }}</span></td>
+                            <td>{{ item.minimum_quantity }}</td>
+                            <td>
+                                <span style="color: #28a745; font-weight: bold;">
+                                    +{{ item.quantity|add:item.minimum_quantity|add:"-1" }}
+                                </span>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endif %}
+
+<!-- Tips Section -->
+<div style="margin-top: 30px; padding: 20px; background-color: #e7f3ff; border-left: 4px solid #2196F3; border-radius: 4px;">
+    <h6 style="color: #1565c0; margin-bottom: 10px;">
+        <i class="fas fa-lightbulb"></i> Stock Management Tips
+    </h6>
+    <ul style="color: #1565c0; margin: 0; padding-left: 25px;">
+        <li>Review low stock items regularly and reorder when needed</li>
+        <li>Adjust minimum quantity thresholds based on demand patterns</li>
+        <li>Critical items (0 qty) should be prioritized for immediate reordering</li>
+        <li>Consider lead time when placing new orders</li>
+        <li>Monitor seasonal variations in inventory demand</li>
+    </ul>
+</div>
+
+<style>
+    .badge {
+        padding: 5px 10px;
+        border-radius: 12px;
+        font-weight: bold;
+    }
+    
+    .badge-danger {
+        background-color: #dc3545;
+        color: white;
+    }
+    
+    .badge-warning {
+        background-color: #ffc107;
+        color: #333;
+    }
+    
+    .badge-success {
+        background-color: #28a745;
+        color: white;
+    }
+</style>
+
+{% endblock content %}
